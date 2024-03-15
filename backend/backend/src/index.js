@@ -28,20 +28,25 @@ export default {
 		// add logging later
 
 		let url = new URL(request.url)
+		let db = env.DB
 
 		// Register a tracking pixel on /r route. Grab post request body and add to db
-		if (url.pathname === "/r") {
+		if (url.pathname === "/r" && request.method == "POST") {
 
 			// grab post request body
 			let requestBody = await readRequestBody(request)
 			let url_id = requestBody['url_id']
 			let url = requestBody['url']
-			console.log(url, url_id)
 
+			const insert_data_info = await db.prepare('INSERT INTO urls (url_id,url) VALUES (?1,?2)').bind(url_id, url).run()
 
+			return new Response(JSON.stringify(insert_data_info), {
+				headers:{
+					'Content-Type':'application/json',
+					'Cache-Control':'no-store'
+				}
+			})
 		}
-
-
 
 		// send tracking pixel and add hit's details to db
 		if (url.pathname === "/b") {

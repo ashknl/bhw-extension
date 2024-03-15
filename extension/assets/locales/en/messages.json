@@ -1,0 +1,11 @@
+{
+    "appName": {
+        "message": "bhw-tracking"
+    },
+    "appShortName": {
+        "message": "bhw-tracking"
+    },
+    "appDescription": {
+        "message": "creates tracking pixels for new bhw posts and replies"
+    }
+}
