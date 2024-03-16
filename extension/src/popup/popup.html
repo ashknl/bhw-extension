@@ -17,15 +17,23 @@
         <div class="global-button">
             <h3>Enable extension</h3>
             <label class="switch">
-                <input type="checkbox">
+                <input type="checkbox" id="is-enabled" />
                 <span class="slider"></span>
             </label>
         </div>
         <div class="input-container">
-            <input type="text" class="input-field" placeholder="Enter baseurl" />
-            <button class="input-button">save</button>
+            <input type="URL" id="input-box" class="input-field" placeholder="Enter baseurl" pattern="https://.*" />
+            <button class="input-button" id="input-submit">save</button>
+        </div>
+        <div class="info-box">
+            <img src="../../assets/img/info.svg" alt="info" class="info-icon">
+            <p>Baseurl should be of the form https://url and should not have a trailing space</p>
+        </div>
+        <div class="errorbox" id="error">
+
         </div>
     </main>
 </body>
+<script src="./popup.js" type="module"></script>
 
 </html>

@@ -234,5 +234,35 @@ input:checked+.slider:before {
 
 .input-button:hover {
     background-color:#1e3a8a;
+}
 
+.input-button:active {
+    background-color:#132351;
+}
+
+.info-box {
+    color:#94a3b8;
+    display: flex;
+    margin-top:1rem;
+    align-items:center;
+    font-size:11px;
+}
+
+.info-icon {
+    filter: invert(100%) sepia(4%) saturate(3327%) hue-rotate(88deg) brightness(95%) contrast(105%);
+    height:20px;
+    margin-right:1rem;
+}
+
+.errorbox {
+    font-size:14px;
+    margin-top:1rem;
+}
+
+.success {
+    color:#22c55e
+}
+
+.error {
+    color:#dc2626
 }

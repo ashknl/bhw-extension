@@ -48,8 +48,11 @@
                 "src": "./src/content-script.js"
             }
         ],
-        "copyAsIs":[
+        "copyAsIs": [
             "./src/popup/*"
         ]
+    },
+    "dependencies": {
+        "nanoid": "^5.0.6"
     }
 }
