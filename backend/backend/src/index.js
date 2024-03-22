@@ -30,6 +30,7 @@ export default {
 		let url = new URL(request.url)
 		let db = env.DB
 
+
 		// Register a tracking pixel on /r route. Grab post request body and add to db
 		if (url.pathname === "/r" && request.method == "POST") {
 
@@ -41,9 +42,9 @@ export default {
 			const insert_data_info = await db.prepare('INSERT INTO urls (url_id,url) VALUES (?1,?2)').bind(url_id, url).run()
 
 			return new Response(JSON.stringify(insert_data_info), {
-				headers:{
-					'Content-Type':'application/json',
-					'Cache-Control':'no-store'
+				headers: {
+					'Content-Type': 'application/json',
+					'Cache-Control': 'no-store'
 				}
 			})
 		}
@@ -54,7 +55,14 @@ export default {
 			// get url_id from querystring
 			let url_id = url.searchParams.get('url_id')
 
+			// get parameters to form the session identification hash and location metadata
+			let user_ip = request.headers['x-real-ip']
+			let user_agent = request.headers['user-agent']
+			let user_country = request.cf.country
+			let user_city = request.cf.city
+			let user_tls_client_extensions_sha1 = request.cf.tlsClientExtensionsSha1
 
+			console.log(user_agent, user_ip, user_country, user_city, user_tls_client_extensions_sha1)
 
 			return new Response(buffer, {
 				headers: {

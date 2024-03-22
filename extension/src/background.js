@@ -60,6 +60,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 body: JSON.stringify(postBody)
             }).then(response => {
                 console.log(response)
+            }).catch(err => {
+                console.err(err)
             })
 
         })
