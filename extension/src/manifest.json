@@ -18,7 +18,7 @@
         "service_worker": "background.js"
     },
     "host_permissions": [
-        "https://backend.ashk.workers.dev/*"
+        "https://backend.ka6276821.workers.dev/*"
     ],
     "action": {
         "default_icon": {
