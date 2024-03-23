@@ -10,10 +10,13 @@
  *
  */
 import { Buffer } from 'node:buffer'
+import { xxHash32 } from 'js-xxhash'
 
 // 1x1 transparent pixel encoded as a base64 string
 const base64_string = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAAtJREFUGFdjYAACAAAFAAGq1chRAAAAAElFTkSuQmCC"
 const buffer = Buffer.from(base64_string, "base64")
+
+const XXHASH_SEED = 0
 
 async function readRequestBody(request) {
 	const contentType = request.headers.get("content-type");
@@ -56,13 +59,20 @@ export default {
 			let url_id = url.searchParams.get('url_id')
 
 			// get parameters to form the session identification hash and location metadata
-			let user_ip = request.headers['x-real-ip']
-			let user_agent = request.headers['user-agent']
+			let user_agent = request.headers.get("user-agent")
 			let user_country = request.cf.country
 			let user_city = request.cf.city
-			let user_tls_client_extensions_sha1 = request.cf.tlsClientExtensionsSha1
+			let user_timezone = request.cf.timezone
+			let user_asn = request.cf.asn
+			let user_asOrg = request.cf.asOrganization
+			let user_latitude = request.cf.latitude
+			let user_longitude = request.cf.longitude
 
-			console.log(user_agent, user_ip, user_country, user_city, user_tls_client_extensions_sha1)
+			let user_session_string = `${user_agent};${user_country};${user_timezone};${user_asn};${user_asOrg}`
+			let user_hash_from_session_string = xxHash32(user_session_string, XXHASH_SEED)
+
+			console.log(user_hash_from_session_string.toString(16))
+			console.log(user_session_string)
 
 			return new Response(buffer, {
 				headers: {
