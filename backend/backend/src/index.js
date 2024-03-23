@@ -61,18 +61,23 @@ export default {
 			// get parameters to form the session identification hash and location metadata
 			let user_agent = request.headers.get("user-agent")
 			let user_country = request.cf.country
-			let user_city = request.cf.city
 			let user_timezone = request.cf.timezone
 			let user_asn = request.cf.asn
 			let user_asOrg = request.cf.asOrganization
 			let user_latitude = request.cf.latitude
 			let user_longitude = request.cf.longitude
 
-			let user_session_string = `${user_agent};${user_country};${user_timezone};${user_asn};${user_asOrg}`
-			let user_hash_from_session_string = xxHash32(user_session_string, XXHASH_SEED)
+			let user_session_string = `${user_agent};${user_country};${user_timezone};${user_asn};${user_asOrg};${user_latitude};${user_longitude}`
+			let user_hash_from_session_string = xxHash32(user_session_string, XXHASH_SEED).toString(16)
+			let timestamp = Date.parse(new Date().toISOString())
 
-			console.log(user_hash_from_session_string.toString(16))
+			console.log(user_hash_from_session_string)
 			console.log(user_session_string)
+			console.log(timestamp)
+
+			const insert_data_info = await db.prepare('INSERT INTO hits (timestamp,url_id,user_hash,user_country,user_session_string) VALUES (?1,?2,?3,?4,?5)').bind(timestamp, url_id, user_hash_from_session_string, user_country, user_session_string).run()
+
+			console.log(insert_data_info)
 
 			return new Response(buffer, {
 				headers: {
