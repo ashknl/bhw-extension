@@ -87,6 +87,18 @@ export default {
 			});
 		}
 
+		if (url.pathname === "/d") {
+			const stmt = db.prepare("SELECT url FROM urls where is_scraped=FALSE")
+			const results = await stmt.all()
+
+			return new Response(JSON.stringify(results), {
+				headers: {
+					'Content-Type': 'application/json',
+					'Cache-Control': 'no-store'
+				}
+			})
+		}
+
 		return new Response(404)
 	}
 };
