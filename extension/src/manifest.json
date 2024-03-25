@@ -6,10 +6,11 @@
     "version_name": "0.0.1",
     "manifest_version": 3,
     "default_locale": "en",
-    "minimum_chrome_version": "88",
+    "minimum_chrome_version": "101",
     "permissions": [
         "activeTab",
-        "storage"
+        "storage",
+        "declarativeNetRequestWithHostAccess"
     ],
     "icons": {
         "128": "assets/img/128x128.png"
@@ -18,7 +19,8 @@
         "service_worker": "background.js"
     },
     "host_permissions": [
-        "https://backend.ashk.workers.dev/*"
+        "https://backend.ashk.workers.dev/*",
+        "https://www.blackhatworld.com/*"
     ],
     "action": {
         "default_icon": {

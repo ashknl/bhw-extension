@@ -6,6 +6,34 @@ function generateShortUId() {
     return nanoid(12)
 }
 
+// set declarativeNetRequest to remove X-FRAME-OPTIONS headers so iFrames can be loaded in background script
+const iframeHosts = [
+    'blackhatworld.com',
+];
+chrome.runtime.onInstalled.addListener(() => {
+    const RULE = {
+        id: 1,
+        condition: {
+            initiatorDomains: [chrome.runtime.id],
+            requestDomains: iframeHosts,
+            resourceTypes: ['sub_frame'],
+        },
+        action: {
+            type: 'modifyHeaders',
+            responseHeaders: [
+                { header: 'X-Frame-Options', operation: 'remove' },
+                { header: 'Frame-Options', operation: 'remove' },
+                // Uncomment the following line to suppress `frame-ancestors` error
+                // {header: 'Content-Security-Policy', operation: 'remove'},
+            ],
+        },
+    };
+    chrome.declarativeNetRequest.updateDynamicRules({
+        removeRuleIds: [RULE.id],
+        addRules: [RULE],
+    });
+});
+
 // listen for GENERATE_TOKEN requests
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.type === "GENERATE_TOKEN") {

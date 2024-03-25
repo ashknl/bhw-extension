@@ -2,6 +2,7 @@
 
 // check if page has a textbox for replies and posts
 let form = document.querySelectorAll("form[action$='add-reply'], form[action$='post-thread'")
+let username = document.querySelector("a[href='/account/']").innerText.trim()
 chrome.runtime.sendMessage({ type: "GENERATE_TOKEN" }, (response) => {
     let trackingToken = response.token
     let state = response.state
@@ -10,6 +11,7 @@ chrome.runtime.sendMessage({ type: "GENERATE_TOKEN" }, (response) => {
     console.log(trackingToken)
     console.log(state)
     console.log(baseurl)
+    console.log(username)
 
     if (form.length !== 0 && state) {
         form = form[0]
@@ -32,8 +34,7 @@ chrome.runtime.sendMessage({ type: "GENERATE_TOKEN" }, (response) => {
                 chrome.runtime.sendMessage({
                     type: "POST_MESSAGE",
                     url_id: trackingToken,
-                    url: window.location.href,
-
+                    url: window.location.href
                 })
             }
         })
