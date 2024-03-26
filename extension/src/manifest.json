@@ -9,8 +9,12 @@
     "minimum_chrome_version": "101",
     "permissions": [
         "activeTab",
+        "tabs",
         "storage",
-        "declarativeNetRequestWithHostAccess"
+        "declarativeNetRequestWithHostAccess",
+        "alarms",
+        "scripting",
+        "webRequest"
     ],
     "icons": {
         "128": "assets/img/128x128.png"
@@ -19,8 +23,7 @@
         "service_worker": "background.js"
     },
     "host_permissions": [
-        "https://backend.ashk.workers.dev/*",
-        "https://www.blackhatworld.com/*"
+        "<all_urls>"
     ],
     "action": {
         "default_icon": {
@@ -38,6 +41,16 @@
             ],
             "js": [
                 "content-script.js"
+            ]
+        }
+    ],
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "iframer.html"
+            ],
+            "matches": [
+                "<all_urls>"
             ]
         }
     ]

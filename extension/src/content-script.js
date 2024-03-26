@@ -1,8 +1,10 @@
-// check extension state 
-
 // check if page has a textbox for replies and posts
 let form = document.querySelectorAll("form[action$='add-reply'], form[action$='post-thread'")
+
+// grab username of current logged in user
 let username = document.querySelector("a[href='/account/']").innerText.trim()
+
+// get random token if extension enabled and send POST_MESSAGE request to background
 chrome.runtime.sendMessage({ type: "GENERATE_TOKEN" }, (response) => {
     let trackingToken = response.token
     let state = response.state
