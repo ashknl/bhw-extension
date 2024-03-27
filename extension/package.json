@@ -46,6 +46,10 @@
             {
                 "name": "content-script",
                 "src": "./src/content-script.js"
+            },
+            {
+                "name": "injected-script",
+                "src": "./src/injected-script.js"
             }
         ],
         "copyAsIs": [

@@ -28,7 +28,7 @@ async function readRequestBody(request) {
 export default {
 	async fetch(request, env, ctx) {
 
-		// add logging later
+		// TODO: add logging persistence
 
 		let url = new URL(request.url)
 		let db = env.DB
@@ -88,7 +88,7 @@ export default {
 		}
 
 		if (url.pathname === "/d") {
-			const stmt = db.prepare("SELECT url FROM urls where is_scraped=FALSE")
+			const stmt = db.prepare("SELECT url_id,url FROM urls where is_scraped=FALSE")
 			const results = await stmt.all()
 
 			return new Response(JSON.stringify(results), {
@@ -97,6 +97,20 @@ export default {
 					'Cache-Control': 'no-store'
 				}
 			})
+		}
+
+		if (url.pathname === "/dp" && request.method === "POST") {
+			let requestBody = await readRequestBody(request)
+			let url_id = requestBody['url_id']
+			let body = requestBody['data']
+
+			console.log(url_id)
+			console.log(body)
+
+			// write to KV store for temporary persistence
+			// await env.KEYWORDS.put(url_id, JSON.stringify(body))
+
+			return new Response(200)
 		}
 
 		return new Response(404)

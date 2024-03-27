@@ -6,37 +6,13 @@ function generateShortUId() {
     return nanoid(12)
 }
 
-// set declarativeNetRequest to remove X-FRAME-OPTIONS headers so iFrames can be loaded in background script
-// const iframeHosts = [
-//     'blackhatworld.com',
-// ];
-// chrome.runtime.onInstalled.addListener(() => {
-//     const RULE = {
-//         id: 1,
-//         condition: {
-//             initiatorDomains: [chrome.runtime.id],
-//             requestDomains: iframeHosts,
-//             resourceTypes: ['sub_frame'],
-//         },
-//         action: {
-//             type: 'modifyHeaders',
-//             responseHeaders: [
-//                 { header: 'X-Frame-Options', operation: 'remove' },
-//                 { header: 'Frame-Options', operation: 'remove' },
-//                 // Uncomment the following line to suppress `frame-ancestors` error
-//                 // {header: 'Content-Security-Policy', operation: 'remove'},
-//             ],
-//         },
-//     };
-//     chrome.declarativeNetRequest.updateDynamicRules({
-//         removeRuleIds: [RULE.id],
-//         addRules: [RULE],
-//     });
-// });
-
-function collectData(url) {
+function collectDataAndPOST(url_obj) {
     // remove any url fragments to in page anchors
-    let url_without_hash = url.slice(0, url.indexOf("#"))
+    let url_without_hash = url_obj.url.slice(0, url_obj.url.indexOf("#"))
+    let url_id = url_obj.url_id
+    console.log(`Collecting data from tab. URL:${url_without_hash}`)
+    console.log(`Collecting data from tab. URL id:${url_id}`)
+
 
     // open seperate tab to scrape data
     chrome.tabs.create({
@@ -58,11 +34,45 @@ function collectData(url) {
 
             // event listener to grab data sent from message passing
             chrome.runtime.onMessage.addListener(async (request, sender) => {
-                if (sender.tab.id === tab.id) {
-                    console.log(request.msg)
-                    await chrome.tabs.remove(tab.id)
-                    return (request.msg)
+                if (sender.tab.id === tab.id && request.msg) {
+                    await chrome.tabs.remove(tab.id).catch(err => console.log(`some err occured in removing tab: ${err}`))
+                    // await chrome.storage.local.remove(["scraped_data", "scraped_url_id"])
+                    // chrome.storage.local.set({ "scraped_data": request.msg, "scraped_url_id": url_id }).then(() => console.log("data sent to chrome.storage.local"))
 
+                    // post data to route
+                    chrome.storage.local.get(["baseurl"]).then(result => {
+                        let baseurl = result.baseurl
+                        let scraped_data = request.msg
+                        let scraped_url_id = url_id
+
+                        console.log(`POSTing data. Payload:`)
+                        console.log(scraped_data)
+                        console.log(`POSTing data. url_id: ${scraped_url_id}`)
+                        let postRoute = `${baseurl}/dp`
+
+                        let postBody = {
+                            "url_id": scraped_url_id,
+                            "data": scraped_data
+                        }
+
+                        fetch(postRoute, {
+                            method: "POST",
+                            headers: {
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(postBody)
+                        }).then(response => {
+                            console.log(response)
+                        }).catch(err => {
+                            console.err(err)
+                        })
+
+                    })
+
+
+                } else {
+                    console.log('no tab')
                 }
             })
         })
@@ -80,17 +90,50 @@ chrome.alarms.create("fetch-job", {
 chrome.alarms.onAlarm.addListener((alarm) => {
     console.log(`Alarm fired: ${alarm.name}`)
 
+    // get list of { url_id , url } objects
     chrome.storage.local.get(["urls_to_scrape"]).then(result => {
         if (result['urls_to_scrape'] && result['urls_to_scrape'].length !== 0) {
             console.log("URLS present")
 
+            // pop an item from the list to collect data about it
             let url_to_scrape = result['urls_to_scrape'].pop()
-            console.log(url_to_scrape)
-            collectData(url_to_scrape)
+            collectDataAndPOST(url_to_scrape)
 
+            // set the new array
             chrome.storage.local.set({ "urls_to_scrape": result['urls_to_scrape'] }).then(() => {
                 console.log(`Updated urls list. Current length:${result['urls_to_scrape'].length}`)
             })
+
+            // // post data to route
+            // chrome.storage.local.get(["baseurl", "scraped_data", "scraped_url_id"]).then(result => {
+            //     let baseurl = result.baseurl
+            //     let scraped_data = result.scraped_data
+            //     let scraped_url_id = result.scraped_url_id
+
+            //     console.log(`POSTing data. Payload:`)
+            //     console.log(scraped_data)
+            //     console.log(`POSTing data. url_id: ${scraped_url_id}`)
+            //     let postRoute = `${baseurl}/dp`
+
+            //     let postBody = {
+            //         "url_id": scraped_url_id,
+            //         "data": scraped_data
+            //     }
+
+            //     fetch(postRoute, {
+            //         method: "POST",
+            //         headers: {
+            //             'Accept': 'application/json',
+            //             'Content-Type': 'application/json'
+            //         },
+            //         body: JSON.stringify(postBody)
+            //     }).then(response => {
+            //         console.log(response)
+            //     }).catch(err => {
+            //         console.err(err)
+            //     })
+
+            // })
         }
         else {
             chrome.storage.local.get(["baseurl"]).then(result => {
@@ -106,7 +149,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
                     let data = await response.json()
                     let urls = []
                     if (data.success) {
-                        data.results.forEach(item => urls.push(item.url))
+                        urls = data.results
                     }
 
                     console.log(`urls collected with total length ${urls.length}. Pushing to storage`)
