@@ -20,25 +20,44 @@ const keywordsListener = (message) => {
         "body": body
     })
 
-    let python_process = child_process.spawn('../keywords-extractor/bin/python3', ['../keywords-extractor/extract.py'])
+    let python_process = child_process.exec('../keywords-extractor/bin/python3 ../keywords-extractor/extract.py', (error, stdout, stderr) => {
+        if (error) {
+            console.error(`exec error: ${error}`);
+            return;
+        }
+        console.log(`stdout: ${stdout}`);
+        console.error(`stderr: ${stderr}`);
+
+        let data = stdout.replace(/\[|\]/g, '').split(',')
+        data = data.map((elem) => elem.replace(/['"]+/g, '').trim())
+
+        let payload = {
+            "url_id": url_id,
+            "keywords": data
+        }
+
+        let json_payload = JSON.stringify(payload)
+        console.log(json_payload)
+
+        fetch(`${process.env.BASE_URL}/kp`, {
+            method: "POST",
+            body: json_payload,
+            mode: 'cors',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        }).then(response => {
+            console.log(response.text())
+        }).catch(err => {
+            console.log(err)
+        })
+
+
+    })
 
     python_process.stdin.setEncoding('utf-8');
-    python_process.stdout.pipe(process.stdout);
-
     python_process.stdin.write(message_for_child_process)
     python_process.stdin.end()
-
-    process.stdout.on('data', (chunk) => console.log(chunk.toString('utf-8')))
-
-    python_process.stderr.on('data', (data) => {
-        console.error(`stderr: ${data}`);
-    });
-
-    python_process.on('close', (code) => {
-        console.log(`child process exited with code ${code}`);
-    });
-
-
 }
 
 await client.subscribe('keywords_queue', keywordsListener)

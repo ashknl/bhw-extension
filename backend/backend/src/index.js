@@ -87,6 +87,7 @@ export default {
 			});
 		}
 
+		// get all url_ids to scrape
 		if (url.pathname === "/d") {
 			const stmt = db.prepare("SELECT url_id,url FROM urls where is_scraped=FALSE")
 			const results = await stmt.all()
@@ -99,6 +100,8 @@ export default {
 			})
 		}
 
+		// store scraped data sent from extension to KV store
+		// /dp -> data-post
 		if (url.pathname === "/dp" && request.method === "POST") {
 			let requestBody = await readRequestBody(request)
 			let url_id = requestBody['url_id']
@@ -107,10 +110,33 @@ export default {
 			console.log(url_id)
 			console.log(body)
 
-			// write to KV store for temporary persistence
-			// await env.KEYWORDS.put(url_id, JSON.stringify(body))
+			// update table
+			const insert_data_info = await db.prepare("UPDATE urls SET is_scraped=TRUE WHERE url_id = ?1").bind(url_id).run()
+			// console.log(JSON.stringify(keywords_in_body))
+			// console.log(keywords_in_title)
 
-			return new Response(200)
+			// write to KV store for temporary persistence
+			await env.KEYWORDS.put(url_id, JSON.stringify(body))
+
+			//TODO: call API webhook for keyword data
+
+
+
+			return new Response(JSON.stringify(insert_data_info), {
+				headers: {
+					'Content-Type': 'application/json',
+					'Cache-Control': 'no-store'
+				}
+			})
+		}
+
+		if (url.pathname === "/kp" && request.method === "POST") {
+			let requestBody = await readRequestBody(request)
+			console.log(requestBody)
+			let url_id = requestBody['url_id']
+			let keywords = requestBody['keywords']
+			console.log(url_id)
+			console.log(keywords)
 		}
 
 		return new Response(404)
