@@ -10,6 +10,12 @@ try {
 
 } catch (err) {
     console.log(`some error occured:${err}`)
+    chrome.runtime.sendMessage({
+        "msg": {
+            "title": 'none',
+            "body": 'none'
+        }
+    })
 }
 
 

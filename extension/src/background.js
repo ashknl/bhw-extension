@@ -50,23 +50,25 @@ function collectDataAndPOST(url_obj) {
                         console.log(`POSTing data. url_id: ${scraped_url_id}`)
                         let postRoute = `${baseurl}/dp`
 
-                        let postBody = {
-                            "url_id": scraped_url_id,
-                            "data": scraped_data
-                        }
+                        if (scraped_data['title'] !== 'none' && scraped_data['body'] !== 'none') {
+                            let postBody = {
+                                "url_id": scraped_url_id,
+                                "data": scraped_data
+                            }
 
-                        fetch(postRoute, {
-                            method: "POST",
-                            headers: {
-                                'Accept': 'application/json',
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify(postBody)
-                        }).then(response => {
-                            console.log(response)
-                        }).catch(err => {
-                            console.err(err)
-                        })
+                            fetch(postRoute, {
+                                method: "POST",
+                                headers: {
+                                    'Accept': 'application/json',
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify(postBody)
+                            }).then(response => {
+                                console.log(response)
+                            }).catch(err => {
+                                console.err(err)
+                            })
+                        }
 
                     })
 
@@ -155,7 +157,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
                     console.log(`urls collected with total length ${urls.length}. Pushing to storage`)
                     chrome.storage.local.set({ "urls_to_scrape": urls }).then(() => console.log("Pushed to local store"))
                 }).catch(err => {
-                    console.err(`error occured ${err}`)
+                    console.log(`error occured ${err}`)
                 })
 
             })
