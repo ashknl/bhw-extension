@@ -39,10 +39,13 @@ export default {
 
 			// grab post request body
 			let requestBody = await readRequestBody(request)
+			// console.log(readRequestBody)
 			let url_id = requestBody['url_id']
 			let url = requestBody['url']
+			let url_author = requestBody['url_author']
+			console.log(url_id, url, url_author)
 
-			const insert_data_info = await db.prepare('INSERT INTO urls (url_id,url) VALUES (?1,?2)').bind(url_id, url).run()
+			const insert_data_info = await db.prepare('INSERT INTO urls (url_id,url,url_author) VALUES (?1,?2,?3)').bind(url_id, url, url_author).run()
 
 			return new Response(JSON.stringify(insert_data_info), {
 				headers: {
