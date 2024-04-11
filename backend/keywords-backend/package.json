@@ -13,6 +13,7 @@
     "fastify": "^4.26.2",
     "fastify-cli": "^6.1.1",
     "lodash-es": "^4.17.21",
+    "node-cron": "^3.0.3",
     "redis": "^4.6.13"
   }
 }

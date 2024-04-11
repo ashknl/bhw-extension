@@ -19,6 +19,14 @@ fastify.post('/webhook', async (request, reply) => {
     let data = request.body
     let message = JSON.stringify(data)
 
+    /* message payload should be of format
+    {
+        url_id: <url_id>,
+        title: string
+        body: string
+    }
+    */
+
     await publisher.publish('keywords_queue', message)
 
     reply.status(200).send({ "success": true })

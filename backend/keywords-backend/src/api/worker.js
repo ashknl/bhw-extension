@@ -28,7 +28,7 @@ const keywordsListener = (message) => {
         console.log(`stdout: ${stdout}`);
         console.error(`stderr: ${stderr}`);
 
-        let data = stdout.replace(/\[|\]/g, '').split(',')
+        let data = stdout.replace(/\[|\]/g, ' ').split(',')
         data = data.map((elem) => elem.replace(/['"]+/g, '').trim())
 
         let payload = {
@@ -39,20 +39,14 @@ const keywordsListener = (message) => {
         let json_payload = JSON.stringify(payload)
         console.log(json_payload)
 
-        fetch(`${process.env.BASE_URL}/kp`, {
+        fetch(`${process.env.BASEURL}/kp`, {
             method: "POST",
             body: json_payload,
             mode: 'cors',
             headers: {
                 'Content-Type': 'application/json',
             }
-        }).then(response => {
-            console.log(response.text())
-        }).catch(err => {
-            console.log(err)
-        })
-
-
+        }).then(response => response.json()).then(response => console.log(response)).catch(err => console.log(err))
     })
 
     python_process.stdin.setEncoding('utf-8');

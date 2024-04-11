@@ -88,7 +88,7 @@ export default {
 		}
 
 		// get all url_ids to scrape
-		if (url.pathname === "/d") {
+		if (url.pathname === "/d" && request.method === "GET") {
 			const stmt = db.prepare("SELECT url_id,url FROM urls where is_scraped=FALSE")
 			const results = await stmt.all()
 
@@ -118,10 +118,6 @@ export default {
 			// write to KV store for temporary persistence
 			await env.KEYWORDS.put(url_id, JSON.stringify(body))
 
-			//TODO: call API webhook for keyword data
-
-
-
 			return new Response(JSON.stringify(insert_data_info), {
 				headers: {
 					'Content-Type': 'application/json',
@@ -130,13 +126,67 @@ export default {
 			})
 		}
 
+		// get all url_ids to collect keywords from
+		if (url.pathname === "/k" && request.method === "GET") {
+			// const stmt = db.prepare("SELECT url_id FROM urls where is_keywords_generated=FALSE")
+			// const results = await stmt.all()
+
+			const stmt = db.prepare("SELECT url_id FROM urls where is_keywords_generated=FALSE")
+			const results = await stmt.all()
+			let data_list = []
+			for (let value of results['results']) {
+				let key = value['url_id']
+				let kv_data = await env.KEYWORDS.get(key)
+				kv_data = JSON.parse(kv_data)
+
+				let title = kv_data['title']
+				let body = kv_data['body']
+
+				data_list.push({ "url_id": key, "title": title, "body": body })
+			}
+
+			let response = {
+				"count": data_list.length,
+				"data": data_list
+			}
+
+
+			return new Response(JSON.stringify(response), {
+				headers: {
+					'Content-Type': 'application/json',
+					'Cache-Control': 'no-store'
+				}
+			})
+		}
+
+		// store processed keywords from stored files
 		if (url.pathname === "/kp" && request.method === "POST") {
 			let requestBody = await readRequestBody(request)
 			console.log(requestBody)
 			let url_id = requestBody['url_id']
 			let keywords = requestBody['keywords']
+
 			console.log(url_id)
-			console.log(keywords)
+
+			let comma_seperated_keywords_list = keywords.join()
+			console.log(comma_seperated_keywords_list)
+
+			// queries to insert url_id,keywords_list to keywords table and update the is_keywords_generated column of urls table
+			const insert_stmt = db.prepare("INSERT OR IGNORE INTO keywords(url_id,keywords_list) VALUES(?1,?2)").bind(url_id, comma_seperated_keywords_list)
+
+			const update_stmt = db.prepare("UPDATE urls set is_keywords_generated=TRUE WHERE url_id = ?1").bind(url_id)
+
+			const results = await db.batch([
+				insert_stmt,
+				update_stmt
+			])
+
+			return new Response(JSON.stringify(results), {
+				headers: {
+					'Content-Type': 'application/json',
+					'Cache-Control': 'no-store'
+				}
+			})
 		}
 
 		return new Response(404)
