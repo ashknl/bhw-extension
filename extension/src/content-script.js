@@ -1,8 +1,6 @@
 // check if page has a textbox for replies and posts
 let form = document.querySelectorAll("form[action$='add-reply'], form[action$='post-thread'")
 
-// grab username of current logged in user
-let username = document.querySelector("a[href='/account/']").innerText.trim()
 
 // get random token if extension enabled and send POST_MESSAGE request to background
 chrome.runtime.sendMessage({ type: "GENERATE_TOKEN" }, (response) => {
@@ -13,6 +11,9 @@ chrome.runtime.sendMessage({ type: "GENERATE_TOKEN" }, (response) => {
     console.log(trackingToken)
     console.log(state)
     console.log(baseurl)
+
+    // grab username of current logged in user
+    let username = document.querySelector("a[href='/account/']").innerText.trim()
     console.log(username)
 
     if (form.length !== 0 && state) {
@@ -36,7 +37,8 @@ chrome.runtime.sendMessage({ type: "GENERATE_TOKEN" }, (response) => {
                 chrome.runtime.sendMessage({
                     type: "POST_MESSAGE",
                     url_id: trackingToken,
-                    url: window.location.href
+                    url: window.location.href,
+                    url_author: username
                 })
             }
         })

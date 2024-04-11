@@ -201,15 +201,18 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         console.log("Recieved post request")
         console.log(request.url_id)
         console.log(request.url)
+        console.log(request.url_author)
 
         chrome.storage.local.get(["baseurl"]).then(result => {
             let baseurl = result.baseurl
             let postRoute = `${baseurl}/r`
-
             let postBody = {
                 "url_id": request.url_id,
-                "url": request.url
+                "url": request.url,
+                "url_author": request.url_author
             }
+
+            console.log(postBody)
 
             fetch(postRoute, {
                 method: "POST",
@@ -218,11 +221,14 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(postBody)
-            }).then(response => {
-                console.log(response)
-            }).catch(err => {
-                console.err(err)
             })
+                .then(async response => {
+                    let data = await response.json()
+                    console.log(data)
+                })
+                .catch(err => {
+                    console.log(err)
+                })
 
         })
 
