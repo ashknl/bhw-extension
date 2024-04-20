@@ -8,7 +8,7 @@ const fastify = Fastify({
 
 const publisher = await createClient()
     .on('error', err => console.log('Redis Client Error', err))
-    .on('connect', () => console.log("connected succesfully to client"))
+    .on('connect', () => console.log("connected succesfully to client on server.js"))
     .connect();
 
 fastify.get('/', async (request, reply) => {

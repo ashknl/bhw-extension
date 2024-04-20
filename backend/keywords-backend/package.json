@@ -2,9 +2,9 @@
   "name": "keywords-backend",
   "version": "1.0.0",
   "description": "API for generating keywords from text for the BHWTrack project",
-  "main": "index.js",
+  "main": "./src/api/server.js",
   "scripts": {
-    "start": "fastify start ./src/api/index.js"
+    "start": "fastify start ./src/api/server.js"
   },
   "author": "",
   "license": "ISC",

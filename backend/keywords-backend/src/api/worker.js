@@ -3,12 +3,13 @@ import child_process from 'node:child_process'
 
 const client = await createClient()
     .on('error', err => console.log('Redis Client Error', err))
-    .on('connect', () => console.log("connected succesfully to client"))
+    .on('connect', () => console.log("connected succesfully to client on worker.js "))
     .connect();
 
 // listener function that runs on every incoming message from publisher
 const keywordsListener = (message) => {
-    console.log(typeof (message))
+    console.log(typeof(message))
+    console.log(process.cwd())
 
     let data = JSON.parse(message)
     let url_id = data['url_id']

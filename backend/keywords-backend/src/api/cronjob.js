@@ -3,7 +3,7 @@ import { createClient } from 'redis';
 
 const publisher = await createClient()
     .on('error', err => console.log('Redis Client Error', err))
-    .on('connect', () => console.log("connected succesfully to client"))
+    .on('connect', () => console.log("connected succesfully to client in cronjob.js"))
     .connect();
 
 let url = `${process.env.BASEURL}/k`
