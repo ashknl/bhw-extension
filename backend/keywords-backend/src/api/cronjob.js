@@ -1,7 +1,12 @@
 import cron from 'node-cron'
 import { createClient } from 'redis';
 
-const publisher = await createClient()
+const publisher = await createClient({
+    socket: {
+        host: process.env.CONNURL || 'localhost',
+        port: 6379
+    }
+})
     .on('error', err => console.log('Redis Client Error', err))
     .on('connect', () => console.log("connected succesfully to client in cronjob.js"))
     .connect();

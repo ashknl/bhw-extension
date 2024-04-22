@@ -3,11 +3,20 @@
  * - This worker handles the registration and hits for a tracking pixel.
  *
  * Routes:
- * /r - register a new tracking pixel. Primary client is chrome extension.
+ * /r (POST) - register a new tracking pixel. Primary client is chrome extension.
  * Adds url_id and url to db.
  *
- * /b - serves the tracking pixel and saves the hits details to database
+ * /b (GET) - serves the tracking pixel and saves the hits details to database
  *
+ * /d (GET) - serve list of urls whose contents have not been scraped yet. primary client:extension
+ *
+ * /dp (POST) - extension scrapes the post and sends the contents to this route.
+ *
+ * /k (GET) - get all scraped pages whose keywords have not been generated yet. client:keywords-backend
+ *
+ * /kp (POST) - keywords-backend generates keywords from the posts and sends them to this route. client:keywords-backend
+ *
+ * /s (GET) - serve dynamic banners based on user intent
  */
 import { Buffer } from 'node:buffer'
 import { xxHash32 } from 'js-xxhash'
@@ -28,9 +37,7 @@ async function readRequestBody(request) {
 async function serveBanner(keyword, env) {
 	let relevant_banner = await env.BANNERS.get(`${keyword}.jpg`)
 	const headers = new Headers();
-	headers.set('etag', relevant_banner.httpEtag);
 	headers.set('Content-Type', 'image/jpeg')
-
 	return new Response(relevant_banner.body, {
 		headers
 	})
@@ -217,11 +224,10 @@ export default {
 			const stmt = db.prepare("SELECT keywords from interests where user_hash = ?1").bind(user_hash_from_session_string)
 			const result = await stmt.first()
 			console.log(user_hash_from_session_string)
-			if (result === null) {
+			console.log(result)
+			if (result === null || result["keywords"] === null) {
 				return await serveBanner("default", env)
 			}
-
-			console.log(result['keywords'])
 			// grab list of all available banners
 			let objects = await env.BANNERS.list()
 			let object_keys = []
@@ -247,6 +253,10 @@ export default {
 			// get last served keyword
 			let last_served_keyword = await env.BANNER_COUNTER.get(user_hash_from_session_string)
 			console.log(`Last served: `, last_served_keyword)
+
+			if (matching_keywords_list.length === 0) {
+				return await serveBanner("default", env)
+			}
 
 			if (last_served_keyword === null) {
 				// grab random keyword from list
