@@ -35,12 +35,18 @@ async function readRequestBody(request) {
 }
 
 async function serveBanner(keyword, env) {
-	let relevant_banner = await env.BANNERS.get(`${keyword}.jpg`)
-	const headers = new Headers();
-	headers.set('Content-Type', 'image/jpeg')
-	return new Response(relevant_banner.body, {
-		headers
+	let requestStartTime = Date.now()
+	let relevant_banner = await fetch(`${env.PUBLIC_BUCKET_URL}/${keyword}.jpg`, {
+		headers: {
+			"Cache-Control": "public",
+			"Content-Type": "image/jpeg"
+		}
 	})
+
+	let executionTime = Date.now() - requestStartTime
+	console.log(`Time to fetch image:${executionTime}`)
+
+	return relevant_banner
 }
 
 
@@ -251,8 +257,11 @@ export default {
 			console.log(matching_keywords_list)
 
 			// get last served keyword
+			let requestStartTime = Date.now();
 			let last_served_keyword = await env.BANNER_COUNTER.get(user_hash_from_session_string)
+			let executionTime = Date.now() - requestStartTime
 			console.log(`Last served: `, last_served_keyword)
+			console.log(`Time to KV store: ${executionTime}`)
 
 			if (matching_keywords_list.length === 0) {
 				return await serveBanner("default", env)
@@ -264,7 +273,11 @@ export default {
 				let random_keyword = matching_keywords_list[Math.floor(Math.random() * matching_keywords_list.length)]
 				console.log(`currently served: `, random_keyword)
 
+				requestStartTime = Date.now()
 				await env.BANNER_COUNTER.put(user_hash_from_session_string, random_keyword)
+				executionTime = Date.now() - requestStartTime
+				console.log(`Time to KV store: ${executionTime}`)
+
 				return await serveBanner(random_keyword, env)
 			}
 
@@ -277,7 +290,10 @@ export default {
 
 				console.log(`current served: `, random_keyword)
 
+				requestStartTime = Date.now()
+				executionTime = Date.now() - requestStartTime
 				await env.BANNER_COUNTER.put(user_hash_from_session_string, random_keyword)
+				console.log(`Time to KV store: ${executionTime}`)
 				return await serveBanner(random_keyword, env)
 
 			}
